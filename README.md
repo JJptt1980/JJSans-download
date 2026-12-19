@@ -1,5 +1,7 @@
 # JJ Sans
 
+[![作者首頁](https://img.shields.io/badge/%E4%BD%9C%E8%80%85%E9%A6%96%E9%A0%81-jjptt1980.github.io-0A84FF)](https://jjptt1980.github.io/)
+
 **下載：[最新版 Release](https://github.com/JJptt1980/JJSans-download/releases/latest)**（`JJSans-<版本>.zip`）
 
 JJ Sans 是一套合併字型：英文用 [Inter](https://github.com/rsms/inter)，中日文用 [Noto Sans CJK JP](https://github.com/notofonts/noto-cjk)。風格是乾淨、筆畫粗細一致的黑體，有 Regular（400）和 Bold（700）兩種粗細。
