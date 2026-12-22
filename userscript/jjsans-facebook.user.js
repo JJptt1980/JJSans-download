@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         JJ Sans for Facebook／Instagram／Threads（字型載入）
 // @namespace    github.com/JJptt1980/JJSans-download
-// @version      1.3.0
+// @version      1.4.0
 // @description  Meta 的網站（Facebook、Instagram、Threads）不允許從外部或 data: 載入字型，這個腳本改用 FontFace API 把 JJ Sans 加進頁面，並隱藏 Instagram、Threads 的「開啟應用程式」按鈕。字體套用、行距由 Stylus 樣式 jjsans-facebook.user.css 負責。
 // @author       JJptt
 // @homepageURL  https://github.com/JJptt1980/JJSans-download
@@ -33,7 +33,7 @@ Stylus 的 @font-face 會載入失敗。FontFace API 用 ArrayBuffer 建字型�
 
   const FAMILY = 'JJ Sans';
   // 和 Stylus 樣式一致：把 Noto CJK 很高的上下留白縮成接近 Roboto 的行高
-  const DESCRIPTORS = { ascentOverride: '93%', descentOverride: '24%', lineGapOverride: '0%', display: 'swap' };
+  const DESCRIPTORS = { ascentOverride: '93%', descentOverride: '24%', lineGapOverride: '0%', display: 'block' };
 
   // 把 @resource 轉成 ArrayBuffer。腳本管理器可能給 data: 網址或 blob: 網址
   async function loadBuffer(name) {
@@ -73,6 +73,15 @@ Stylus 的 @font-face 會載入失敗。FontFace API 用 ArrayBuffer 建字型�
     return 'page';
   }
 
+  // 1.4.0：字型載好之前先不畫字，避免先用系統字、再換 JJ Sans 整頁跳一次（最多等 600ms，不會一直空白）
+  const WAIT_CLASS = 'jj-font-wait';
+  const waitStyle = document.createElement('style');
+  waitStyle.textContent = 'html.' + WAIT_CLASS + ' body{visibility:hidden!important}';
+  (document.head || document.documentElement).appendChild(waitStyle);
+  document.documentElement.classList.add(WAIT_CLASS);
+  const reveal = () => document.documentElement.classList.remove(WAIT_CLASS);
+  setTimeout(reveal, 600);
+
   (async function main() {
     const results = [];
     for (const [name, weight] of [['jj400', '400'], ['jj700', '700']]) {
@@ -84,6 +93,7 @@ Stylus 的 @font-face 會載入失敗。FontFace API 用 ArrayBuffer 建字型�
       }
     }
     console.log('[JJ Sans] 字型載入', results.join('、'));
+    reveal();
   })();
 
   // ---------- Instagram、Threads：隱藏「開啟應用程式」按鈕 ----------
