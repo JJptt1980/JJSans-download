@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         JJ Sans for Facebook／Instagram／Threads（字型載入）
 // @namespace    github.com/JJptt1980/JJSans-download
-// @version      1.4.0
+// @version      1.4.1
 // @description  Meta 的網站（Facebook、Instagram、Threads）不允許從外部或 data: 載入字型，這個腳本改用 FontFace API 把 JJ Sans 加進頁面，並隱藏 Instagram、Threads 的「開啟應用程式」按鈕。字體套用、行距由 Stylus 樣式 jjsans-facebook.user.css 負責。
 // @author       JJptt
 // @homepageURL  https://github.com/JJptt1980/JJSans-download
@@ -74,12 +74,11 @@ Stylus 的 @font-face 會載入失敗。FontFace API 用 ArrayBuffer 建字型�
   }
 
   // 1.4.0：字型載好之前先不畫字，避免先用系統字、再換 JJ Sans 整頁跳一次（最多等 600ms，不會一直空白）
-  const WAIT_CLASS = 'jj-font-wait';
+  // 1.4.1：document-start 時 <html> 可能還沒出來，等到有再插；拿掉樣式就顯示
   const waitStyle = document.createElement('style');
-  waitStyle.textContent = 'html.' + WAIT_CLASS + ' body{visibility:hidden!important}';
-  (document.head || document.documentElement).appendChild(waitStyle);
-  document.documentElement.classList.add(WAIT_CLASS);
-  const reveal = () => document.documentElement.classList.remove(WAIT_CLASS);
+  waitStyle.textContent = 'body{visibility:hidden!important}';
+  (function put() { const p = document.head || document.documentElement; if (p) p.appendChild(waitStyle); else setTimeout(put, 0); })();
+  const reveal = () => waitStyle.remove();
   setTimeout(reveal, 600);
 
   (async function main() {
